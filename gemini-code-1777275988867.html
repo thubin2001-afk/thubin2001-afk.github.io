@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sổ Tay Học Tập - TT 12/2022/TT-NHNN</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; -webkit-tap-highlight-color: transparent; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo, useEffect } = React;
+
+        // --- CẤU HÌNH MÀU SẮC (THEME NGÂN HÀNG NHÀ NƯỚC) ---
+        const BRAND_PRIMARY = '#1e3a8a'; // Blue 900
+        const BRAND_SECONDARY = '#d97706'; // Amber 600
+        const BRAND_LIGHT = '#eff6ff'; // Blue 50
+
+        // --- ICONS ---
+        const IconBook = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>;
+        const IconEdit = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>;
+        const IconLandmark = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>;
+        const IconFileText = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>;
+        const IconSearch = () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>;
+        const IconX = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>;
+        const IconChevronDown = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>;
+        const IconChevronUp = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m18 15-6-6-6 6"/></svg>;
+        const IconCheck = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m22 4-10 10-4-4"/></svg>;
+        const IconAlertCircle = () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>;
+        const IconQuiz = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3M3.343 5.636l.707.707M6 12a6 6 0 1012 0 6 6 0 00-12 0z"/></svg>;
+        const IconPlay = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>;
+        const IconRefresh = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>;
+
+        // --- DỮ LIỆU NỘI DUNG TÓM TẮT TỪ THÔNG TƯ 12/2022/TT-NHNN ---
+        const DATA = {
+            general: {
+                id: 'general',
+                title: "Quy Định Chung",
+                icon: <IconBook />,
+                items: [
+                {
+                    title: "1. Phạm vi & Đối tượng áp dụng (Điều 1, 2)",
+                    content: [
+                    "Phạm vi: Quy định về thủ tục đăng ký, thay đổi khoản vay nước ngoài; Mở và sử dụng tài khoản vay trả nợ; Rút vốn, trả nợ và chuyển tiền; Chế độ báo cáo.",
+                    "Đối tượng: Người cư trú là doanh nghiệp, hợp tác xã, TCTD, chi nhánh NHNNg là bên đi vay (không được Chính phủ bảo lãnh). TCTD cung ứng dịch vụ tài khoản, bên bảo lãnh..."
+                    ]
+                },
+                {
+                    title: "2. Giải thích từ ngữ quan trọng (Điều 3)",
+                    content: [
+                    "Khoản vay nước ngoài: Là khoản vay nước ngoài không được CP bảo lãnh (tự vay, tự trả) thông qua hợp đồng vay, nhập khẩu trả chậm, ủy thác, thuê tài chính, phát hành công cụ nợ...",
+                    "Ngân hàng cung ứng dịch vụ tài khoản: Là TCTD, chi nhánh NHNNg tại VN nơi bên đi vay mở tài khoản thanh toán để thực hiện rút vốn, trả nợ.",
+                    "Khoản vay trung, dài hạn: Thời hạn > 1 năm.",
+                    "Khoản vay ngắn hạn: Thời hạn ≤ 1 năm."
+                    ]
+                },
+                {
+                    title: "3. Nhập khẩu hàng hóa trả chậm (Điều 4)",
+                    content: [
+                    "Là khoản nhập khẩu có ngày rút vốn đầu tiên TRƯỚC ngày thanh toán cuối cùng.",
+                    "Ngày rút vốn: Ngày thứ 90 kể từ ngày phát hành chứng từ vận tải (hoặc thứ 45 kể từ ngày hoàn thành kiểm tra hải quan nếu không có chứng từ vận tải).",
+                    "Các khoản vay ngắn hạn dưới hình thức này KHÔNG phải đăng ký, đăng ký thay đổi khoản vay.",
+                    "Giao dịch chuyển tiền trả nợ/phí hình thức này không bắt buộc thực hiện qua tài khoản vay, trả nợ nước ngoài."
+                    ]
+                }
+                ]
+            },
+            registration: {
+                id: 'registration',
+                title: "Đăng Ký Khoản Vay",
+                icon: <IconEdit />,
+                standards: [
+                {
+                    id: "ĐK01",
+                    name: "Các khoản vay PHẢI đăng ký với NHNN (Điều 11)",
+                    details: [
+                    "1. Khoản vay trung, dài hạn nước ngoài.",
+                    "2. Khoản vay ngắn hạn được gia hạn mà tổng thời hạn khoản vay > 01 năm.",
+                    "3. Khoản vay ngắn hạn không gia hạn nhưng còn dư nợ gốc tại thời điểm tròn 01 năm kể từ ngày rút vốn đầu tiên (trừ trường hợp thanh toán xong trong vòng 30 ngày làm việc sau thời điểm 1 năm đó)."
+                    ]
+                },
+                {
+                    id: "ĐK02",
+                    name: "Thời hạn gửi hồ sơ đăng ký (Điều 15)",
+                    details: [
+                    "Trong vòng 30 ngày làm việc kể từ ngày ký thỏa thuận vay trung, dài hạn.",
+                    "Trong vòng 30 ngày làm việc kể từ ngày ký thỏa thuận gia hạn (khoản vay ngắn hạn thành trung, dài hạn).",
+                    "Trong vòng 60 ngày làm việc tính từ ngày tròn 01 năm kể từ ngày rút vốn đầu tiên đối với các khoản vay ngắn hạn không gia hạn nhưng chưa trả hết nợ."
+                    ]
+                },
+                {
+                    id: "ĐK03",
+                    name: "Hồ sơ đăng ký khoản vay (Điều 16)",
+                    details: [
+                    "1. Đơn đăng ký (theo mẫu Phụ lục 01).",
+                    "2. Bản sao hồ sơ pháp lý (Đăng ký kinh doanh, Giấy phép thành lập...).",
+                    "3. Văn bản chứng minh mục đích vay (Giấy chứng nhận đầu tư, Phương án sử dụng vốn vay...).",
+                    "4. Bản sao và bản dịch tiếng Việt Thỏa thuận vay nước ngoài.",
+                    "5. Xác nhận của ngân hàng cung ứng dịch vụ tài khoản về tình hình rút vốn, trả nợ (nếu có).",
+                    "6. Các tài liệu khác tùy trường hợp cụ thể (Báo cáo tuân thủ TCTD, văn bản bảo lãnh...)."
+                    ]
+                },
+                {
+                    id: "ĐK04",
+                    name: "Đăng ký thay đổi khoản vay (Điều 17, 18)",
+                    details: [
+                    "Bên đi vay phải đăng ký thay đổi khi thay đổi nội dung trên văn bản xác nhận.",
+                    "NGOẠI LỆ (Không cần đăng ký, chỉ thông báo/tự thực hiện): Đổi thời gian rút/trả nợ trong phạm vi 10 ngày làm việc; Đổi địa chỉ nhưng không đổi Tỉnh/TP; Đổi tên giao dịch ngân hàng tài khoản; Đổi số tiền rút/trả trong phạm vi 100 đơn vị tiền tệ...",
+                    "Thời hạn gửi hồ sơ thay đổi: 30 ngày làm việc kể từ ngày ký thỏa thuận thay đổi hoặc trước thời điểm thực hiện thay đổi."
+                    ]
+                }
+                ]
+            },
+            accounts: {
+                id: 'accounts',
+                title: "Tài Khoản & Rút Vốn",
+                icon: <IconLandmark />,
+                standards: [
+                {
+                    id: "TK01",
+                    name: "Nguyên tắc Tài khoản vay, trả nợ (Điều 26)",
+                    details: [
+                    "Tài khoản vay, trả nợ nước ngoài là tài khoản thanh toán mở tại Ngân hàng cung ứng dịch vụ tài khoản.",
+                    "MỖI KHOẢN VAY chỉ được thực hiện thông qua MỘT (01) ngân hàng cung ứng dịch vụ tài khoản.",
+                    "Doanh nghiệp FDI đối với vay trung/dài hạn: Dùng tài khoản vốn đầu tư trực tiếp (DICA). Nếu khác loại tiền, được mở thêm TK vay trả nợ tại cùng ngân hàng đó.",
+                    "Doanh nghiệp không phải FDI: Phải mở TK vay, trả nợ nước ngoài tại ngân hàng cung ứng dịch vụ."
+                    ]
+                },
+                {
+                    id: "TK02",
+                    name: "Nội dung Thu/Chi trên Tài khoản bằng Ngoại tệ (Điều 28)",
+                    details: [
+                    "THU: Tiền rút vốn; Mua ngoại tệ để trả nợ; Chuyển đổi ngoại tệ từ nguồn rút vốn; Thu từ tài khoản thanh toán ngoại tệ của bên đi vay; Các giao dịch phái sinh hợp pháp.",
+                    "CHI: Trả nợ (gốc, lãi); Trả phí; Bán ngoại tệ; Chuyển sang tài khoản thanh toán ngoại tệ của bên đi vay; Chi phái sinh phòng ngừa rủi ro."
+                    ]
+                },
+                {
+                    id: "TK03",
+                    name: "Nguyên tắc chuyển tiền & Minh bạch dòng tiền (Điều 31, 32)",
+                    details: [
+                    "Mọi giao dịch rút vốn, trả nợ phải thông qua tài khoản vay, trả nợ nước ngoài (trừ một số ngoại lệ tại Điều 34).",
+                    "Lệnh chuyển tiền phải ghi rõ mục đích để ngân hàng đối chiếu, lưu giữ chứng từ.",
+                    "Chỉ được rút vốn, trả nợ SAU KHI khoản vay được NHNN xác nhận đăng ký (nếu thuộc diện phải đăng ký)."
+                    ]
+                },
+                {
+                    id: "TK04",
+                    name: "Trường hợp KHÔNG qua tài khoản vay trả nợ (Điều 34)",
+                    details: [
+                    "Rút vốn: Bên cho vay thanh toán thẳng cho nhà cung cấp hàng hóa/dịch vụ; Thuê tài chính; Thanh toán bù trừ; Chuyển tiền chuẩn bị đầu tư thành vốn vay.",
+                    "Trả nợ: Bằng hàng hóa/dịch vụ; Chuyển nợ thành cổ phần/vốn góp; Thanh toán bù trừ trực tiếp."
+                    ]
+                }
+                ]
+            },
+            reporting: {
+                id: 'reporting',
+                title: "Báo Cáo Thống Kê",
+                icon: <IconFileText />,
+                items: [
+                {
+                    title: "1. Chế độ báo cáo đối với Bên đi vay (Điều 41)",
+                    content: [
+                    "Định kỳ HÀNG THÁNG, chậm nhất vào NGÀY 05 của tháng tiếp theo kỳ báo cáo.",
+                    "Hình thức: Báo cáo trực tuyến trên Trang điện tử (www.sbv.gov.vn hoặc www.qlnh-sbv.cic.org.vn).",
+                    "Nội dung: Tình hình thực hiện các khoản vay ngắn, trung và dài hạn.",
+                    "Trường hợp lỗi kỹ thuật: Báo cáo bằng văn bản theo mẫu Phụ lục 05."
+                    ]
+                },
+                {
+                    title: "2. Trách nhiệm khai báo & sửa lỗi (Điều 41, 43)",
+                    content: [
+                    "Trong vòng 03 ngày làm việc kể từ khi phát hiện sai sót, bên đi vay phải báo cáo trực tuyến số liệu khắc phục và thông báo cho NHNN chi nhánh qua email.",
+                    "Bên đi vay chịu trách nhiệm hoàn toàn về tính trung thực, chính xác của thông tin khai báo trên Trang điện tử và hồ sơ."
+                    ]
+                },
+                {
+                    title: "3. Ngân hàng cung ứng dịch vụ (Điều 40)",
+                    content: [
+                    "Thực hiện chế độ báo cáo theo quy định của NHNN về chế độ báo cáo thống kê áp dụng cho TCTD, chi nhánh ngân hàng nước ngoài."
+                    ]
+                }
+                ]
+            }
+        };
+
+        // --- CÂU HỎI TRẮC NGHIỆM HARDCODE ---
+        const QUIZ_QUESTIONS = [
+            {
+                id: 1,
+                question: "Đối với khoản vay trung, dài hạn nước ngoài, thời hạn nộp hồ sơ đăng ký khoản vay là bao nhiêu ngày?",
+                options: [
+                    "15 ngày làm việc kể từ ngày ký thỏa thuận",
+                    "30 ngày làm việc kể từ ngày ký thỏa thuận",
+                    "45 ngày làm việc kể từ ngày ký thỏa thuận",
+                    "60 ngày làm việc kể từ ngày ký thỏa thuận"
+                ],
+                correct: 1,
+                rationale: "Theo Điều 15 TT 12/2022/TT-NHNN, thời hạn gửi hồ sơ đăng ký là 30 ngày làm việc kể từ ngày ký thỏa thuận vay trung, dài hạn."
+            },
+            {
+                id: 2,
+                question: "Khoản vay nước ngoài nào sau đây KHÔNG thuộc đối tượng phải đăng ký với NHNN?",
+                options: [
+                    "Khoản vay trung, dài hạn",
+                    "Khoản vay ngắn hạn được gia hạn trên 1 năm",
+                    "Khoản vay ngắn hạn dưới hình thức nhập khẩu hàng hóa trả chậm",
+                    "Khoản vay ngắn hạn không gia hạn nhưng còn dư nợ tại thời điểm 1 năm (và không trả xong trong 30 ngày)"
+                ],
+                correct: 2,
+                rationale: "Theo Điều 4 khoản 2, khoản vay tự vay, tự trả dưới hình thức nhập khẩu hàng hóa trả chậm không thuộc đối tượng phải đăng ký."
+            },
+            {
+                id: 3,
+                question: "Mỗi khoản vay nước ngoài của doanh nghiệp được thực hiện thông qua tối đa bao nhiêu ngân hàng cung ứng dịch vụ tài khoản?",
+                options: [
+                    "01 ngân hàng",
+                    "02 ngân hàng",
+                    "Tùy theo nhu cầu doanh nghiệp",
+                    "03 ngân hàng"
+                ],
+                correct: 0,
+                rationale: "Theo Điều 26 khoản 3, Mỗi khoản vay nước ngoài chỉ được thực hiện qua 01 ngân hàng cung ứng dịch vụ tài khoản."
+            },
+            {
+                id: 4,
+                question: "Thời hạn báo cáo định kỳ hàng tháng tình hình thực hiện khoản vay nước ngoài của bên đi vay trên Trang điện tử là khi nào?",
+                options: [
+                    "Chậm nhất ngày 05 của tháng tiếp theo",
+                    "Chậm nhất ngày 10 của tháng tiếp theo",
+                    "Chậm nhất ngày 15 của tháng tiếp theo",
+                    "Chậm nhất ngày 20 của tháng tiếp theo"
+                ],
+                correct: 0,
+                rationale: "Theo Điều 41 khoản 1, chậm nhất vào ngày 05 của tháng tiếp theo kỳ báo cáo, bên đi vay phải báo cáo trực tuyến."
+            },
+            {
+                id: 5,
+                question: "Trường hợp thay đổi kế hoạch rút vốn, trả nợ trong phạm vi bao nhiêu ngày thì KHÔNG cần thực hiện đăng ký thay đổi khoản vay với NHNN?",
+                options: [
+                    "5 ngày làm việc",
+                    "10 ngày làm việc",
+                    "15 ngày làm việc",
+                    "30 ngày làm việc"
+                ],
+                correct: 1,
+                rationale: "Theo Điều 17 khoản 2, thay đổi thời gian rút vốn, trả nợ gốc trong phạm vi 10 ngày làm việc thì chỉ thông báo trên trang điện tử, không cần đăng ký thay đổi."
+            }
+        ];
+
+        // --- COMPONENTS ---
+
+        const AccordionItem = ({ title, children, defaultOpen = false }) => {
+            const [isOpen, setIsOpen] = useState(defaultOpen);
+
+            return (
+                <div className="border border-gray-200 rounded-lg mb-3 overflow-hidden shadow-sm bg-white">
+                    <button
+                        onClick={() => setIsOpen(!isOpen)}
+                        className="w-full flex justify-between items-center p-4 text-left hover:bg-gray-50 transition-colors focus:outline-none"
+                    >
+                        <span className="font-semibold text-gray-800" style={{ color: BRAND_PRIMARY }}>{title}</span>
+                        {isOpen ? <span style={{ color: BRAND_PRIMARY }}><IconChevronUp /></span> : <span className="text-gray-400"><IconChevronDown /></span>}
+                    </button>
+                    {isOpen && (
+                        <div className="p-4 pt-0 border-t border-gray-100 text-gray-600 bg-gray-50/50 leading-relaxed text-sm">
+                            {children}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const GeneralView = ({ data }) => (
+            <div className="space-y-4 animate-fade-in">
+                <div className="bg-blue-50 border-l-4 p-4 rounded text-sm text-blue-800 mb-4 shadow-sm" style={{ borderColor: BRAND_SECONDARY }}>
+                    <div className="font-bold flex items-center gap-2 mb-1" style={{ color: BRAND_PRIMARY }}>
+                        <IconAlertCircle /> Tóm tắt Thông tư
+                    </div>
+                    <p>Nội dung dưới đây được tóm tắt từ Thông tư 12/2022/TT-NHNN ngày 30/09/2022. Vui lòng đối chiếu văn bản gốc để thực hiện nghiệp vụ.</p>
+                </div>
+
+                {data.items.map((item, idx) => (
+                    <div key={idx} className="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                        <h3 className="font-bold text-lg mb-3" style={{ color: BRAND_PRIMARY }}>{item.title}</h3>
+                        <ul className="space-y-3">
+                            {item.content.map((line, i) => (
+                                <li key={i} className="flex items-start gap-3 text-gray-700 text-sm">
+                                    <span className="mt-1 flex-shrink-0" style={{ color: BRAND_SECONDARY }}><IconCheck /></span>
+                                    <span>{line}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))}
+            </div>
+        );
+
+        const StandardView = ({ data }) => (
+            <div className="space-y-2 animate-fade-in">
+                {data.standards ? data.standards.map((std, idx) => (
+                    <AccordionItem key={idx} title={`${std.name}`} defaultOpen={idx === 0}>
+                        <ul className="space-y-3">
+                            {std.details.map((detail, i) => (
+                                <li key={i} className="flex items-start gap-3">
+                                    <span className="w-1.5 h-1.5 rounded-full mt-2 flex-shrink-0" style={{ backgroundColor: BRAND_SECONDARY }}></span>
+                                    <span>{detail}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </AccordionItem>
+                )) : data.items.map((item, idx) => (
+                    <div key={idx} className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 mb-3">
+                        <h3 className="font-bold text-lg mb-3" style={{ color: BRAND_PRIMARY }}>{item.title}</h3>
+                        <ul className="space-y-3">
+                            {item.content.map((line, i) => (
+                                <li key={i} className="flex items-start gap-3 text-gray-700 text-sm">
+                                    <span className="w-1.5 h-1.5 rounded-full mt-2 flex-shrink-0" style={{ backgroundColor: BRAND_SECONDARY }}></span>
+                                    <span>{line}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))}
+            </div>
+        );
+
+        const QuizView = () => {
+            const [viewState, setViewState] = useState('intro'); // intro, taking, result
+            const [currentQIndex, setCurrentQIndex] = useState(0);
+            const [selectedAnswers, setSelectedAnswers] = useState({});
+            const [score, setScore] = useState(0);
+
+            const startQuiz = () => {
+                setCurrentQIndex(0);
+                setSelectedAnswers({});
+                setScore(0);
+                setViewState('taking');
+            };
+
+            const handleAnswer = (optionIndex) => {
+                if (selectedAnswers[currentQIndex] !== undefined) return;
+                const newAnswers = { ...selectedAnswers, [currentQIndex]: optionIndex };
+                setSelectedAnswers(newAnswers);
+            };
+
+            const finishQuiz = () => {
+                let s = 0;
+                QUIZ_QUESTIONS.forEach((q, idx) => {
+                    if (selectedAnswers[idx] === q.correct) s++;
+                });
+                setScore(s);
+                setViewState('result');
+            };
+
+            if (viewState === 'intro') {
+                return (
+                    <div className="animate-fade-in max-w-sm mx-auto">
+                        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 text-center mt-4">
+                            <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style={{ backgroundColor: BRAND_LIGHT, color: BRAND_PRIMARY }}>
+                                <IconQuiz />
+                            </div>
+                            <h2 className="text-2xl font-bold mb-2" style={{color: BRAND_PRIMARY}}>Trắc Nghiệm Kiến Thức</h2>
+                            <p className="text-gray-500 text-sm mb-6">Kiểm tra nhanh kiến thức cơ bản về Thông tư 12/2022/TT-NHNN. Bộ gồm 5 câu hỏi.</p>
+
+                            <button onClick={startQuiz} className={`w-full py-3.5 rounded-lg text-white font-bold shadow-md transform transition-transform active:scale-95 flex items-center justify-center gap-2`} style={{backgroundColor: BRAND_PRIMARY}}>
+                                <IconPlay /> Bắt Đầu Ngay
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (viewState === 'taking') {
+                const question = QUIZ_QUESTIONS[currentQIndex];
+                const isAnswered = selectedAnswers[currentQIndex] !== undefined;
+                const isCorrect = selectedAnswers[currentQIndex] === question.correct;
+
+                return (
+                    <div className="animate-fade-in pb-10">
+                         <div className="flex justify-between items-center mb-4 bg-white p-3 rounded-lg shadow-sm">
+                            <div className="font-medium text-sm text-gray-500">Câu hỏi trắc nghiệm</div>
+                            <div className="text-right"><span className="text-xs text-gray-400 block">Tiến độ</span><span className="font-bold text-lg" style={{color: BRAND_PRIMARY}}>{currentQIndex + 1}/{QUIZ_QUESTIONS.length}</span></div>
+                         </div>
+                         
+                         <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mb-6">
+                            <div className="p-5 border-b border-gray-50">
+                                <h3 className="font-bold text-lg text-gray-800 leading-snug">{question.question}</h3>
+                            </div>
+                            <div className="p-4 bg-gray-50/50">
+                                <div className="space-y-3">
+                                    {question.options.map((opt, idx) => {
+                                        let btnClass = "w-full text-left p-4 rounded-lg border-2 transition-all relative text-sm ";
+                                        if (!isAnswered) { 
+                                            btnClass += "border-white bg-white hover:border-blue-100 shadow-sm text-gray-700"; 
+                                        } else {
+                                            if (idx === question.correct) { 
+                                                btnClass += "border-green-500 bg-green-50 text-green-800"; 
+                                            } else if (idx === selectedAnswers[currentQIndex]) { 
+                                                btnClass += "border-red-500 bg-red-50 text-red-800"; 
+                                            } else { 
+                                                btnClass += "border-transparent opacity-50"; 
+                                            }
+                                        }
+                                        return (
+                                            <button key={idx} disabled={isAnswered} onClick={() => handleAnswer(idx)} className={btnClass}>
+                                                <div className="flex items-start gap-3">
+                                                    <div className={`w-6 h-6 rounded-full flex items-center justify-center border flex-shrink-0 mt-0.5 ${isAnswered && idx === question.correct ? "bg-green-500 border-green-500 text-white" : isAnswered && idx === selectedAnswers[currentQIndex] ? "bg-red-500 border-red-500 text-white" : "border-gray-300 text-gray-500"}`}>
+                                                        {isAnswered && idx === question.correct ? <IconCheck /> : isAnswered && idx === selectedAnswers[currentQIndex] ? <IconX /> : <span className="text-xs font-bold">{String.fromCharCode(65 + idx)}</span>}
+                                                    </div>
+                                                    <span>{opt}</span>
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                            {isAnswered && (
+                                <div className={`p-4 border-t ${isCorrect ? "bg-green-50 border-green-100" : "bg-red-50 border-red-100"}`}>
+                                    <div className="flex items-start gap-2">
+                                        <div className="mt-1"><IconAlertCircle /></div>
+                                        <div>
+                                            <p className="font-bold text-sm mb-1">{isCorrect ? "Chính xác!" : "Chưa chính xác"}</p>
+                                            <p className="text-sm text-gray-700">{question.rationale}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                         </div>
+
+                         <div className="flex justify-end gap-3">
+                            <button onClick={() => { if(confirm("Bạn có chắc muốn thoát?")) setViewState('intro'); }} className="px-4 py-2 text-gray-500 text-sm font-medium hover:text-gray-700">Thoát</button>
+                            {isAnswered && (currentQIndex < QUIZ_QUESTIONS.length - 1 ? (
+                                <button onClick={() => setCurrentQIndex(prev => prev + 1)} className="px-6 py-2 rounded-lg text-white font-bold shadow-md flex items-center gap-2" style={{backgroundColor: BRAND_PRIMARY}}>Tiếp theo <IconChevronDown className="transform -rotate-90"/></button>
+                            ) : (
+                                <button onClick={finishQuiz} className="px-6 py-2 rounded-lg text-white font-bold shadow-md flex items-center gap-2" style={{backgroundColor: BRAND_SECONDARY}}>Nộp bài <IconCheck /></button>
+                            ))}
+                         </div>
+                    </div>
+                );
+            }
+
+            if (viewState === 'result') {
+                const percentage = Math.round((score / QUIZ_QUESTIONS.length) * 100);
+                
+                return (
+                    <div className="animate-fade-in bg-white p-8 rounded-xl shadow-md text-center max-w-sm mx-auto mt-4">
+                        <div className="w-20 h-20 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4"><span className="text-4xl">{percentage >= 80 ? '🏆' : '📚'}</span></div>
+                        <h2 className="text-2xl font-bold mb-1" style={{color: BRAND_PRIMARY}}>Kết Quả</h2>
+                        <div className="my-6">
+                            <div className="text-5xl font-bold mb-2" style={{color: BRAND_SECONDARY}}>{score}/{QUIZ_QUESTIONS.length}</div>
+                            <div className="text-sm text-gray-500">Câu trả lời đúng</div>
+                        </div>
+                        <button onClick={startQuiz} className="w-full py-3 rounded-lg font-bold text-white shadow-md transform transition-transform active:scale-95 flex items-center justify-center gap-2" style={{backgroundColor: BRAND_PRIMARY}}>
+                            <IconRefresh /> Làm lại
+                        </button>
+                    </div>
+                );
+            }
+        };
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('general');
+            const [searchTerm, setSearchTerm] = useState('');
+
+            // Logic lọc tìm kiếm
+            const filteredContent = useMemo(() => {
+                if (!searchTerm) return null;
+                const results = [];
+                const term = searchTerm.toLowerCase();
+                
+                Object.keys(DATA).forEach(key => {
+                    const section = DATA[key];
+                    if (section.standards) { 
+                        section.standards.forEach(std => { 
+                            if (std.name.toLowerCase().includes(term) || std.details.some(d => d.toLowerCase().includes(term))) { 
+                                results.push({ title: std.name, detail: std.details.find(d => d.toLowerCase().includes(term)) || std.details[0], category: section.title }); 
+                            } 
+                        }); 
+                    }
+                    if (section.items) { 
+                        section.items.forEach(item => { 
+                            if (item.title.toLowerCase().includes(term) || item.content.some(c => c.toLowerCase().includes(term))) { 
+                                results.push({ title: item.title, detail: item.content.find(c => c.toLowerCase().includes(term)) || item.content[0], category: section.title }); 
+                            } 
+                        }) 
+                    }
+                });
+                return results;
+            }, [searchTerm]);
+
+            const renderContent = () => {
+                if (searchTerm) {
+                    return (
+                        <div className="space-y-4 animate-fade-in">
+                            <h3 className="text-gray-500 mb-2 text-sm font-medium">Kết quả tìm kiếm cho "{searchTerm}":</h3>
+                            {filteredContent.length === 0 ? (
+                                <div className="text-center py-12 bg-white rounded-xl border border-gray-200"><p className="text-gray-400">Không tìm thấy nội dung nào.</p></div>
+                            ) : (
+                                filteredContent.map((item, idx) => (
+                                    <div key={idx} className="bg-white p-4 rounded-lg shadow-sm border-l-4" style={{ borderColor: BRAND_SECONDARY }}>
+                                        <div className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">{item.category}</div>
+                                        <div className="font-bold text-gray-800 mb-1">{item.title}</div>
+                                        <div className="text-sm text-gray-600 line-clamp-2">{item.detail}</div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    );
+                }
+
+                switch (activeTab) {
+                    case 'general': return <GeneralView data={DATA.general} />;
+                    case 'registration': return <StandardView data={DATA.registration} />;
+                    case 'accounts': return <StandardView data={DATA.accounts} />;
+                    case 'reporting': return <StandardView data={DATA.reporting} />;
+                    case 'quiz': return <QuizView />;
+                    default: return <GeneralView data={DATA.general} />;
+                }
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col md:max-w-md md:mx-auto lg:max-w-full bg-[#f3f4f6] relative">
+                    {/* Header */}
+                    <header className="sticky top-0 z-50 shadow-md text-white" style={{ backgroundColor: BRAND_PRIMARY }}>
+                        <div className="container mx-auto max-w-3xl px-4 py-4 flex flex-col justify-center items-center text-center">
+                            <h1 className="font-bold text-xl tracking-wide uppercase">Sổ Tay Doanh Nghiệp</h1>
+                            <div className="text-xs opacity-90 font-medium mt-1" style={{ color: BRAND_SECONDARY }}>
+                                TT 12/2022/TT-NHNN • Vay Nước Ngoài
+                            </div>
+                        </div>
+                        
+                        {/* Tabs Navigation */}
+                        <div className="w-full overflow-x-auto no-scrollbar bg-black/20 border-t border-white/10">
+                             <div className="container mx-auto max-w-3xl flex">
+                                {Object.keys(DATA).map((key) => {
+                                    const item = DATA[key];
+                                    const isActive = activeTab === key;
+                                    return (
+                                        <button 
+                                            key={key} 
+                                            onClick={() => { setActiveTab(key); setSearchTerm(''); window.scrollTo({top: 0, behavior: 'smooth'}); }} 
+                                            className={`flex flex-col items-center justify-center gap-1 px-3 py-2.5 whitespace-nowrap transition-all border-b-2 flex-shrink-0 min-w-[80px] ${isActive ? `text-white font-semibold bg-white/10` : 'border-transparent text-white/70 hover:bg-white/5'}`} 
+                                            style={{ borderColor: isActive ? BRAND_SECONDARY : 'transparent', color: isActive ? BRAND_SECONDARY : 'rgba(255,255,255,0.8)' }}
+                                        >
+                                            <span className="opacity-90 scale-90">{item.icon}</span>
+                                            <span className="text-[11px] uppercase tracking-wider">{item.title}</span>
+                                        </button>
+                                    );
+                                })}
+                                <button 
+                                    onClick={() => { setActiveTab('quiz'); setSearchTerm(''); window.scrollTo({top: 0, behavior: 'smooth'}); }} 
+                                    className={`flex flex-col items-center justify-center gap-1 px-3 py-2.5 whitespace-nowrap transition-all border-b-2 flex-shrink-0 min-w-[80px] ${activeTab === 'quiz' ? `text-white font-semibold bg-white/10` : 'border-transparent text-white/70 hover:bg-white/5'}`} 
+                                    style={{ borderColor: activeTab === 'quiz' ? BRAND_SECONDARY : 'transparent', color: activeTab === 'quiz' ? BRAND_SECONDARY : 'rgba(255,255,255,0.8)' }}
+                                >
+                                    <span className="opacity-90 scale-90"><IconQuiz /></span>
+                                    <span className="text-[11px] uppercase tracking-wider">Trắc nghiệm</span>
+                                </button>
+                            </div>
+                        </div>
+                    </header>
+                    
+                    {/* Search Bar (Hidden in Quiz tab) */}
+                    {activeTab !== 'quiz' && (
+                    <div className="bg-white border-b border-gray-200 px-4 py-3 sticky top-[115px] z-40 shadow-sm">
+                         <div className="relative container mx-auto max-w-3xl">
+                            <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+                                <IconSearch />
+                            </span>
+                            <input 
+                                type="text" 
+                                placeholder="Tra cứu nội dung..." 
+                                className="w-full pl-10 pr-10 py-2.5 bg-gray-100 rounded-lg text-sm focus:bg-white focus:ring-2 focus:outline-none transition-all placeholder-gray-500" 
+                                style={{ focusRing: BRAND_PRIMARY }}
+                                value={searchTerm} 
+                                onChange={(e) => setSearchTerm(e.target.value)} 
+                            />
+                            {searchTerm && ( 
+                                <button onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1">
+                                    <IconX />
+                                </button> 
+                            )}
+                        </div>
+                    </div>
+                    )}
+                    
+                    {/* Main Content Area */}
+                    <main className="flex-1 container mx-auto max-w-3xl px-4 py-6 pb-20">
+                        {renderContent()}
+                    </main>
+
+                    {/* Footer */}
+                    <footer className="bg-white border-t border-gray-200 py-6 text-center text-xs text-gray-500 w-full mt-auto">
+                        <div className="container mx-auto max-w-3xl px-4">
+                            <p className="font-semibold mb-1" style={{color: BRAND_PRIMARY}}>TÀI LIỆU HỌC TẬP & THAM KHẢO</p>
+                            <p>Tóm tắt Thông tư 12/2022/TT-NHNN</p>
+                            <p className="mt-2 text-[10px] text-gray-400">ReactJS + TailwindCSS SPA</p>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
